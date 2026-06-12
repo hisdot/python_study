@@ -41,6 +41,55 @@ PERIODS: dict[str, int] = {
     "1개월": 30, "3개월": 90, "6개월": 180, "1년": 365, "3년": 365 * 3,
 }
 
+# 시장 현황 위젯에 표시할 지표들 (라벨, FDR 심볼, 표시형식)
+#   fmt: "index"=소수1자리, "fx"=정수, "rate"=퍼센트, "price"=정수
+DASHBOARD: list[tuple[str, str, str]] = [
+    ("코스피", "KS11", "index"),
+    ("코스닥", "KQ11", "index"),
+    ("S&P 500", "S&P500", "index"),
+    ("나스닥", "IXIC", "index"),
+    ("원/달러 환율", "USD/KRW", "fx"),
+    ("미국채 10년", "US10YT=X", "rate"),
+    ("WTI 유가", "CL=F", "price"),
+    ("비트코인(USD)", "BTC/USD", "price"),
+]
+
+
+def _fmt_value(value: float, fmt: str) -> str:
+    if fmt == "index":
+        return f"{value:,.2f}"
+    if fmt == "fx":
+        return f"{value:,.1f}원"
+    if fmt == "rate":
+        return f"{value:.2f}%"
+    return f"{value:,.2f}"
+
+
+def get_dashboard() -> list[dict]:
+    """
+    주요 지수·환율·금리·원자재의 최신값과 등락률을 가져온다.
+    개별 심볼이 실패해도 건너뛰고 가능한 것만 반환한다(부분 표시).
+    """
+    out: list[dict] = []
+    for label, symbol, fmt in DASHBOARD:
+        try:
+            df = fetch_history(symbol, 10)
+            close = df["Close"].dropna()
+            if len(close) == 0:
+                continue
+            last = float(close.iloc[-1])
+            prev = float(close.iloc[-2]) if len(close) > 1 else last
+            pct = (last - prev) / prev * 100 if prev else 0.0
+            out.append({
+                "label": label,
+                "value_str": _fmt_value(last, fmt),
+                "pct": pct,
+                "asof": df.index[-1].date().isoformat(),
+            })
+        except Exception:  # noqa: BLE001 - 한 지표 실패가 전체를 막지 않게
+            continue
+    return out
+
 
 def is_korean(symbol: str) -> bool:
     """6자리 숫자면 국내(KRX) 종목으로 본다."""

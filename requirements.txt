@@ -1,4 +1,4 @@
 streamlit>=1.40
-anthropic>=0.45
+openai>=1.40
 finance-datareader>=0.9.96
 plotly>=5.20
