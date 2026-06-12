@@ -1,0 +1,10 @@
+# 초보자 친화적인 밝고 차분한 테마
+[theme]
+primaryColor = "#2E7D32"          # 차분한 초록 (성장/안정 느낌)
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F8E9"
+textColor = "#1B1B1B"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
